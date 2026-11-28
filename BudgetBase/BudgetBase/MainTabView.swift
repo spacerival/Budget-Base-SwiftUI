@@ -18,7 +18,7 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             Tab("Overview", systemImage: "chart.pie") {
-                Text("Overview (coming soon)")
+                OverviewView(store: store)
             }
             Tab("Budget Plan", systemImage: "chart.line.uptrend.xyaxis") {
                 BudgetPlanView(store: store, settings: settings)
