@@ -171,20 +171,11 @@ struct BudgetPlanView: View {
                     .font(.subheadline)
                     .frame(width: 120, alignment: .leading)
 
-                if selectedPlan == .zeroBased {
-                    NumberField(title: "Monthly Income", value: $settings.zeroBasedIncome)
-                        .font(.subheadline)
-                        .textFieldStyle(.roundedBorder)
-                        .keyboardType(.decimalPad)
-                        .focused($focusedField, equals: "monthlyIncome")
-                } else {
-                    Text(monthlyIncome.formatted(.currency(code: "USD")))
-                        .font(.subheadline.bold())
-                }
+                Text(monthlyIncome.formatted(.currency(code: "USD")))
+                    .font(.subheadline.bold())
             }
-            .id("monthlyIncome")
 
-            Text(selectedPlan == .zeroBased ? "Enter the monthly income you want to allocate" : "From this month's income transactions")
+            Text("From this month's income transactions")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -194,7 +185,7 @@ struct BudgetPlanView: View {
     }
 
     private var zeroBasedSection: some View {
-        let unallocated = settings.zeroBasedIncome - settings.totalAllocated
+        let unallocated = monthlyIncome - settings.totalAllocated
 
         return VStack(alignment: .leading, spacing: 12) {
             Text("Assign a planned budget for each category below")

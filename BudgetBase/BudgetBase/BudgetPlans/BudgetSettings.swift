@@ -23,9 +23,6 @@ class BudgetSettings: ObservableObject {
     @Published var allocations: [String: Double] {
         didSet { defaults.set(allocations, forKey: "zeroBasedAllocations") }
     }
-    @Published var zeroBasedIncome: Double {
-        didSet { defaults.set(zeroBasedIncome, forKey: "zeroBasedIncome") }
-    }
     
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -38,7 +35,6 @@ class BudgetSettings: ObservableObject {
             ?? (savedIsBlock ? legacyGoal : nil) ?? 0
         allocations = defaults.dictionary(forKey: "zeroBasedAllocations") as? [String: Double]
         ?? Dictionary(uniqueKeysWithValues: ZeroBasedCategory.allCases.map { ($0.rawValue, $0.defaultAmount) })
-        zeroBasedIncome = defaults.object(forKey: "zeroBasedIncome") as? Double ?? 0
     }
     
     var savingsGoal: Double {

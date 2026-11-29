@@ -260,14 +260,6 @@ struct ZeroBasedPlanView: View {
         VStack(spacing: 16) {
             CurrentPlanHeader(plan: .zeroBased, changePlan: changePlan)
 
-            if settings.zeroBasedIncome == 0 {
-                Label("Enter your monthly income in Change Plan", systemImage: "dollarsign.circle")
-                    .font(.subheadline)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(uiColor: .systemBackground), in: .rect(cornerRadius: 12))
-            }
-
             VStack(alignment: .leading, spacing: 2) {
                 Text("Zero-Based Budget Plan")
                     .font(.title3.bold())
