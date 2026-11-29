@@ -30,10 +30,10 @@ struct OverviewView: View {
 
     private var summaries: [OverviewSummary] {
         let totalIncome = store.income.total
-        let totalExpenses = store.expenses.total
-        let balance = totalIncome - totalExpenses
-        let expenseCount = store.expenses.count
-        let topCategory = store.expenses.categoryTotals.first
+        let totalExpenses = store.transactions.spending.total
+        let balance = totalIncome - store.expenses.total
+        let expenseCount = store.transactions.spending.count
+        let topCategory = store.transactions.spending.categoryTotals.first
 
         return [
             OverviewSummary(
@@ -126,8 +126,25 @@ struct OverviewView: View {
         }
     }
 
+    private func categoryColor(_ category: String) -> Color {
+        switch category {
+        case "Rent": .blue
+        case "Groceries": .green
+        case "Utilities": .orange
+        case "Dining Out": .pink
+        case "Transportation": .teal
+        case "Entertainment/Leisure": .purple
+        case "Shopping": .yellow
+        case "Healthcare": .red
+        case "Insurance": .indigo
+        case "Education": .brown
+        case "Savings Account": .mint
+        default: .gray
+        }
+    }
+
     private var spendingOverview: some View {
-        let totals = store.expenses.categoryTotals
+        let totals = store.transactions.spending.categoryTotals
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
@@ -161,12 +178,33 @@ struct OverviewView: View {
                                 .foregroundStyle(by: .value("Category", item.name))
                         }
                     }
-                    .chartLegend(position: isRegular ? .trailing : .bottom)
+                    .chartForegroundStyleScale(
+                        domain: totals.map(\.name),
+                        range: totals.map { categoryColor($0.name) })
+                    .chartXAxis(.hidden)
+                    .chartLegend(.hidden)
                     .padding(8)
                     .frame(height: isRegular ? 260 : 180)
                 }
             }
             .background(Color(uiColor: .secondarySystemBackground), in: .rect(cornerRadius: 8))
+
+            LazyVGrid(
+                columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                alignment: .leading,
+                spacing: 6) {
+                ForEach(totals) { item in
+                    Label {
+                        Text(item.name)
+                    } icon: {
+                        Circle()
+                            .fill(categoryColor(item.name))
+                            .frame(width: 8, height: 8)
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
