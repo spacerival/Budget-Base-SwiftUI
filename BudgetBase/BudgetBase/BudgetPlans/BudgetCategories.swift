@@ -7,14 +7,6 @@
 
 import Foundation
 
-// default values for Zero-Based before user input
-let DEFAULT_LIVING_ESSENTIALS: Double = 1000
-let DEFAULT_FINANCIAL_OBLIGATIONS: Double = 1000
-let DEFAULT_TRANSPORTATION: Double = 1000
-let DEFAULT_LIFESTYLE: Double = 1000
-let DEFAULT_GROWTH_HEALTH: Double = 1000
-let DEFAULT_SAVINGS_INVESTMENTS: Double = 1000
-
 enum SpendingGroup: String, CaseIterable, Identifiable {
     case needs = "Needs"
     case wants = "Wants"
@@ -61,14 +53,7 @@ enum ZeroBasedCategory: String, CaseIterable, Identifiable {
     }
     
     var defaultAmount: Double {
-        switch self {
-        case .livingEssenetials: DEFAULT_LIVING_ESSENTIALS
-        case .financialObligations: DEFAULT_FINANCIAL_OBLIGATIONS
-        case .transportation: DEFAULT_TRANSPORTATION
-        case .lifestyle: DEFAULT_LIFESTYLE
-        case .growthAndHealth: DEFAULT_GROWTH_HEALTH
-        case .savingsAndInvestments: DEFAULT_SAVINGS_INVESTMENTS
-        }
+        0
     }
 }
     

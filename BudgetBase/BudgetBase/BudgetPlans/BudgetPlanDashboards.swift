@@ -191,13 +191,14 @@ struct FiftyThirtyTwentyPlanView: View {
                 } else {
                     ForEach(SpendingGroup.allCases) { group in
                         let fraction = budget(group) > 0 ? spent(group) / budget(group) : 0
+                        let percent = budget(group) > 0 ? spent(group) * 100 / budget(group) : 0
 
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
                                 Text(group.rawValue)
                                     .font(.subheadline.bold())
 
-                                Text("\(Int((fraction * 100).rounded()))%")
+                                Text("\(Int(percent.rounded()))%")
                                     .font(.subheadline.bold())
                                     .foregroundStyle(fraction > 1 ? Color.red : group.tint)
 
@@ -222,6 +223,8 @@ struct FiftyThirtyTwentyPlanView: View {
 }
 
 struct ZeroBasedPlanView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var store: TransactionStore
     @ObservedObject var settings: BudgetSettings
     let changePlan: () -> Void
@@ -235,6 +238,18 @@ struct ZeroBasedPlanView: View {
 
     private func actual(_ category: ZeroBasedCategory) -> Double {
         monthExpenses.inCategories(category.categories).total
+    }
+
+    private var isWide: Bool {
+        horizontalSizeClass == .regular || verticalSizeClass == .compact
+    }
+
+    private var amountColumnWidth: CGFloat {
+        isWide ? 110 : 64
+    }
+
+    private var differenceColumnWidth: CGFloat {
+        isWide ? 120 : 74
     }
 
     var body: some View {
@@ -343,11 +358,11 @@ struct ZeroBasedPlanView: View {
                     Text("Category")
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text("Goal")
-                        .frame(width: 64, alignment: .trailing)
+                        .frame(width: amountColumnWidth, alignment: .trailing)
                     Text("Actual")
-                        .frame(width: 64, alignment: .trailing)
+                        .frame(width: amountColumnWidth, alignment: .trailing)
                     Text("Difference")
-                        .frame(width: 74, alignment: .trailing)
+                        .frame(width: differenceColumnWidth, alignment: .trailing)
                 }
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -375,14 +390,14 @@ struct ZeroBasedPlanView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                         Text(goal.formatted(.currency(code: "USD")))
-                            .frame(width: 64, alignment: .trailing)
+                            .frame(width: amountColumnWidth, alignment: .trailing)
 
                         Text(actual(category).formatted(.currency(code: "USD")))
-                            .frame(width: 64, alignment: .trailing)
+                            .frame(width: amountColumnWidth, alignment: .trailing)
 
                         Text(difference.formatted(.currency(code: "USD").sign(strategy: .always())))
                             .foregroundStyle(isOverspent ? Color.red : Color.green)
-                            .frame(width: 74, alignment: .trailing)
+                            .frame(width: differenceColumnWidth, alignment: .trailing)
                     }
                     .font(.footnote)
                 }
@@ -488,7 +503,7 @@ struct PayYourselfFirstPlanView: View {
                     }
                     .frame(height: 160)
                     .overlay {
-                        Text("\(Int((min(savedThisMonth / goal, 1) * 100).rounded()))%")
+                        Text("\(Int(min(savedThisMonth * 100 / goal, 100).rounded()))%")
                             .font(.title3.bold())
                     }
                 }

@@ -63,25 +63,42 @@ struct BudgetPlanView: View {
     }
 
     var body: some View {
-        ScrollView {
-            Group {
-                switch currentPlan {
-                case .fiftyThirtyTwenty:
-                    FiftyThirtyTwentyPlanView(store: store, changePlan: changePlan)
-                case .zeroBased:
-                    ZeroBasedPlanView(store: store, settings: settings, changePlan: changePlan)
-                case .payYourselfFirst:
-                    PayYourselfFirstPlanView(store: store, settings: settings, changePlan: changePlan)
-                case nil:
-                    planSetup
+        ScrollViewReader { proxy in
+            ScrollView {
+                Group {
+                    switch currentPlan {
+                    case .fiftyThirtyTwenty:
+                        FiftyThirtyTwentyPlanView(store: store, changePlan: changePlan)
+                    case .zeroBased:
+                        ZeroBasedPlanView(
+                            store: store,
+                            settings: settings,
+                            changePlan: changePlan)
+                    case .payYourselfFirst:
+                        PayYourselfFirstPlanView(
+                            store: store,
+                            settings: settings,
+                            changePlan: changePlan)
+                    case nil:
+                        planSetup
+                    }
+                }
+                .frame(maxWidth: 700)
+                .padding(16)
+                .frame(maxWidth: .infinity)
+            }
+            .id(currentPlan)
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: focusedField) {
+                guard let field = focusedField else { return }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    withAnimation {
+                        proxy.scrollTo(field, anchor: .center)
+                    }
                 }
             }
-            .frame(maxWidth: 700)
-            .padding(16)
-            .frame(maxWidth: .infinity)
         }
-        .id(currentPlan)
-        .scrollDismissesKeyboard(.interactively)
         .background(Color(uiColor: .secondarySystemBackground))
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -192,6 +209,7 @@ struct BudgetPlanView: View {
                     .focused($focusedField, equals: category.rawValue)
                     .frame(width: 100)
                 }
+                .id(category.rawValue)
             }
 
             Text("Total Allocated: \(settings.totalAllocated.formatted(.currency(code: "USD")))")
@@ -200,6 +218,12 @@ struct BudgetPlanView: View {
             Text("Unallocated: \(unallocated.formatted(.currency(code: "USD")))")
                 .font(.subheadline.bold())
                 .foregroundStyle(unallocated < 0 ? Color.red : Color.primary)
+
+            if unallocated < 0 {
+                Text("You've allocated more than your income")
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -234,6 +258,7 @@ struct BudgetPlanView: View {
                     .focused($focusedField, equals: "savingsGoal")
                     .frame(width: 80)
             }
+            .id("savingsGoal")
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
