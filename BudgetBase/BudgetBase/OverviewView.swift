@@ -30,10 +30,10 @@ struct OverviewView: View {
 
     private var summaries: [OverviewSummary] {
         let totalIncome = store.income.total
-        let totalExpenses = store.transactions.spending.total
-        let balance = totalIncome - store.expenses.total
-        let expenseCount = store.transactions.spending.count
-        let topCategory = store.transactions.spending.categoryTotals.first
+        let totalExpenses = store.expenses.total
+        let balance = totalIncome - totalExpenses
+        let expenseCount = store.expenses.count
+        let topCategory = store.expenses.categoryTotals.first
 
         return [
             OverviewSummary(
@@ -144,7 +144,7 @@ struct OverviewView: View {
     }
 
     private var spendingOverview: some View {
-        let totals = store.transactions.spending.categoryTotals
+        let totals = store.expenses.categoryTotals
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {

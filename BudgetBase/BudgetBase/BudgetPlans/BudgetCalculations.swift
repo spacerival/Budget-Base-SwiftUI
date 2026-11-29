@@ -40,9 +40,6 @@ extension Array where Element == Transaction {
     var expenses: [Transaction] {
         filter { $0.type == .expense }
     }
-    var spending: [Transaction] {
-        expenses.filter { !SpendingGroup.savings.categories.contains($0.category) }
-    }
     
     func inCategories(_ categories: Set<String>) -> [Transaction] {
         filter { categories.contains($0.category) }
